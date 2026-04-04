@@ -1,0 +1,9 @@
+# meta-loop-template additions
+.meta-loop/env-snapshot.txt
+.meta-loop/last-result.txt
+loop-runs/
+SHARED_TASK_NOTES.md
+*.session.md
+.env
+.env.local
+.env.*.local

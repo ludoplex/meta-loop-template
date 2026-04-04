@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+
+# Generated
+.spec-cache/
+.harness-cache/
+.loop-state/
+*.pyc
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Loop artifacts
+loop-runs/
+SHARED_TASK_NOTES.md
+
+# Session data (NanoClaw sessions stay in ~/.claude/claw/)
+*.session.md
