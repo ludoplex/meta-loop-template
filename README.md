@@ -60,7 +60,7 @@ curl -sL https://github.com/ludoplex/meta-loop-template/archive/main.tar.gz | ta
 | Pattern | Command | Best For |
 |---------|---------|----------|
 | **Sequential** | `./init.sh --loop sequential` | Daily dev, scripted workflows |
-| **Continuous** | `./init.sh --loop continuous` | Multi-day projects with CI gates |
+| **Continuous** | `./init.sh --loop continuous` | Multi-day projects, merged only if local tests pass |
 | **NanoClaw** | `./init.sh --loop nanoclaw` | Interactive REPL with autonomous inner loops |
 | **Infinite** | `./init.sh --loop infinite` | Parallel spec-driven generation |
 | **Ralphinho** | `./init.sh --loop ralphinho` | RFC-driven DAG orchestration |
@@ -134,7 +134,6 @@ your-project/
 │   │   └── desloppify.md        # /project:desloppify command
 │   └── settings.json
 ├── .github/
-│   ├── workflows/ci.yml
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
 └── docs/
@@ -150,7 +149,8 @@ your-project/
 | `MAX_PASSES` | 3 | Max Ralphinho DAG passes |
 | `BATCH_SIZE` | 3 | Parallel agents in infinite mode |
 | `MERGE_STRATEGY` | squash | PR merge strategy (squash/merge/rebase) |
-| `CI_RETRY_MAX` | 2 | Auto-fix attempts on CI failure |
+| `TEST_COMMAND` | (required for continuous) | Test command that must pass before the loop merges a PR |
+| `TEST_RETRY_MAX` | 2 | Test runs per PR, with a fix between runs, before the PR is left open |
 | `CLAW_SESSION` | meta-loop | NanoClaw session name |
 
 ## How It Works
@@ -178,7 +178,7 @@ The harness defines the agent's operating contract:
 
 Each loop pattern is a shell script that orchestrates `claude -p` calls:
 - **Sequential**: implement -> de-sloppify -> quality gates -> commit (repeat)
-- **Continuous**: create branch -> implement -> PR -> wait for CI -> merge (repeat)
+- **Continuous**: create branch -> implement -> PR -> run `TEST_COMMAND` locally -> merge (repeat)
 - **NanoClaw**: interactive REPL that dispatches inner loops on command
 - **Infinite**: parallel sub-agents, each with unique creative direction
 - **Ralphinho**: decompose spec into DAG, run quality pipelines per unit, merge queue

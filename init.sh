@@ -193,7 +193,7 @@ if [[ -z "$LOOP_PATTERN" ]]; then
     echo "Select autonomous loop pattern:"
     echo ""
     echo "  1) ${BOLD}sequential${NC}    — Chain of claude -p steps (simplest)"
-    echo "  2) ${BOLD}continuous${NC}    — PR loop with CI gates (multi-day)"
+    echo "  2) ${BOLD}continuous${NC}    — PR loop gated on local tests (multi-day)"
     echo "  3) ${BOLD}nanoclaw${NC}      — Interactive REPL as outer loop (recommended)"
     echo "  4) ${BOLD}infinite${NC}      — Parallel spec-driven generation"
     echo "  5) ${BOLD}ralphinho${NC}     — RFC-driven DAG orchestration (most sophisticated)"

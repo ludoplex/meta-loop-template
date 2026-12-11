@@ -8,7 +8,7 @@ Is the task a single focused change?
   No  -> Is there a written spec with multiple work streams?
            Yes -> Do you need parallel implementation?
                     Yes -> Ralphinho (DAG orchestration)
-                    No  -> Continuous (PR loop with CI gates)
+                    No  -> Continuous (PR loop with local tests)
            No  -> Do you want interactive control?
                     Yes -> NanoClaw (REPL greater loop)
                     No  -> Sequential with de-sloppify
@@ -16,7 +16,7 @@ Is the task a single focused change?
 
 ## Pattern Comparison
 
-| Pattern | Human Involvement | Parallelism | CI Integration | Best For |
+| Pattern | Human Involvement | Parallelism | Test Gate | Best For |
 |---------|------------------|-------------|----------------|----------|
 | Sequential | None (fire & forget) | None | Optional | Daily dev, scripted workflows |
 | Continuous | Review PRs | None | Required | Multi-day projects |
@@ -50,5 +50,6 @@ This gives you autonomous execution with human oversight at natural breakpoints.
 | `BATCH_SIZE` | 3 | Parallel agents in infinite mode |
 | `MAX_WAVES` | 5 | Waves in infinite mode |
 | `MERGE_STRATEGY` | squash | PR merge strategy |
-| `CI_RETRY_MAX` | 2 | CI auto-fix attempts |
+| `TEST_COMMAND` | (required for continuous) | Test command that must pass before the loop merges a PR |
+| `TEST_RETRY_MAX` | 2 | Test runs per PR, with a fix between runs, before the PR is left open |
 | `CLAW_SESSION` | meta-loop | NanoClaw session name |

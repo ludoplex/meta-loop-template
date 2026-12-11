@@ -104,7 +104,7 @@ For every error type, define:
 | Lint error | Check rule name + file location | Auto-fix if available, manual if not | Never stop for lint |
 | Type error | Check type mismatch location | Fix types at source | 3 consecutive failures |
 | Git conflict | Check conflicting files | Rebase and resolve | Escalate to human after 2 attempts |
-| CI failure | Check workflow logs | Fix locally, re-push | 3 CI failures |
+| Pre-merge test failure | Check `.meta-loop/test-output.log` | Fix, commit everything, re-push | `TEST_RETRY_MAX` test runs |
 | Context overflow | Session too long | Compact/summarize, start fresh iteration | Automatic |
 
 ## Quality Gates

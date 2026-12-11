@@ -48,6 +48,9 @@ configure_loop() {
     chmod +x "$run_script"
     echo -e "  ${GREEN}Loop configured: $pattern${NC}"
     echo -e "  ${GREEN}Run script: $run_script${NC}"
+    if [[ "$pattern" == "continuous" ]]; then
+        echo -e "  ${YELLOW}Set the test command that gates each merge: TEST_COMMAND=\"make test\" ./loops/run.sh${NC}"
+    fi
 }
 
 generate_sequential() {
@@ -143,7 +146,8 @@ generate_continuous() {
 
     cat > "$run_script" << 'OUTER_EOF'
 #!/usr/bin/env bash
-# Continuous PR Loop — one PR per iteration with CI gates
+# Continuous PR Loop — one PR per iteration, merged only if local tests pass
+# Usage: TEST_COMMAND="make test" ./loops/run.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -152,9 +156,28 @@ META_DIR="$PROJECT_DIR/.meta-loop"
 
 MAX_RUNS="${MAX_RUNS:-10}"
 MERGE_STRATEGY="${MERGE_STRATEGY:-squash}"
-CI_RETRY_MAX="${CI_RETRY_MAX:-2}"
+TEST_COMMAND="${TEST_COMMAND:-}"
+TEST_RETRY_MAX="${TEST_RETRY_MAX:-2}"
+TEST_LOG="$META_DIR/test-output.log"
+
+if [[ -z "$TEST_COMMAND" ]]; then
+    echo "TEST_COMMAND is not set. This loop merges PRs, so it needs a test command." >&2
+    echo "Example: TEST_COMMAND=\"make test\" ./loops/run.sh" >&2
+    exit 2
+fi
 
 cd "$PROJECT_DIR"
+
+# Run the tests on exactly what is committed. Output goes to $TEST_LOG.
+tests_pass() {
+    local dirty
+    dirty="$(git status --porcelain -- . ':!.meta-loop')"   # .meta-loop holds this loop's own state
+    if [[ -n "$dirty" ]]; then
+        printf 'Uncommitted files, so the PR is not what would be tested:\n%s\n' "$dirty" | tee "$TEST_LOG"
+        return 1
+    fi
+    bash -c "$TEST_COMMAND" 2>&1 | tee "$TEST_LOG"
+}
 
 BASE_BRANCH="$(git branch --show-current)"
 iteration=$(cat "$META_DIR/iteration-count.txt" 2>/dev/null || echo "0")
@@ -189,7 +212,7 @@ Follow all harness constraints."
 
     # Commit and push
     echo "[3/4] Committing and pushing..."
-    claude -p "Create a conventional commit. Push to origin with: git push -u origin $BRANCH"
+    claude -p "Create a conventional commit with every change, so that git status is clean. Push to origin with: git push -u origin $BRANCH"
 
     # Create PR
     echo "[4/4] Creating PR..."
@@ -201,20 +224,25 @@ Follow all harness constraints."
     if [[ -n "$PR_URL" ]]; then
         echo "PR created: $PR_URL"
 
-        # Wait for CI
-        ci_attempts=0
-        while [[ $ci_attempts -lt $CI_RETRY_MAX ]]; do
-            echo "Waiting for CI checks..."
-            if gh pr checks "$BRANCH" --watch --fail-fast 2>/dev/null; then
-                echo "CI passed. Merging..."
-                gh pr merge "$BRANCH" --"$MERGE_STRATEGY" --delete-branch
+        # Local test gate. No hosted CI runs.
+        test_attempts=0
+        while [[ $test_attempts -lt $TEST_RETRY_MAX ]]; do
+            echo "Running tests: $TEST_COMMAND"
+            tested_commit="$(git rev-parse HEAD)"
+            if tests_pass; then
+                echo "Tests passed. Merging $tested_commit..."
+                # Refuses to merge if the PR head is not the commit that was tested
+                gh pr merge "$BRANCH" --"$MERGE_STRATEGY" --delete-branch --match-head-commit "$tested_commit"
                 break
             else
-                ci_attempts=$((ci_attempts + 1))
-                if [[ $ci_attempts -lt $CI_RETRY_MAX ]]; then
-                    echo "CI failed. Auto-fix attempt $ci_attempts..."
-                    claude -p "CI checks failed for PR. Run gh pr checks to see failures.
-Inspect logs, fix the issues, commit, and push."
+                test_attempts=$((test_attempts + 1))
+                if [[ $test_attempts -lt $TEST_RETRY_MAX ]]; then
+                    echo "Tests failed. Auto-fix attempt $test_attempts..."
+                    claude -p "The local test gate failed for this PR. Read .meta-loop/test-output.log for the output.
+The test command is: $TEST_COMMAND
+Fix the issues, commit every change, and push."
+                else
+                    echo "Tests still fail after $test_attempts runs. Not merged: $PR_URL"
                 fi
             fi
         done
