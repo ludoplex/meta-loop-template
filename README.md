@@ -12,7 +12,7 @@ Incorporates patterns from [meta-harness-tbench2-artifact](https://github.com/lu
     |-- [1] Environment Bootstrap    (detects tools, languages, project state)
     |-- [2] Spec Generation          (PROJECT_SPEC.md — from codebase or description)
     |-- [3] Harness Generation       (HARNESS.md — tools, observations, error recovery, gates)
-    |-- [4] Workspace Setup          (.claude/, .github/, git, labels, CI)
+    |-- [4] Workspace Setup          (.claude/, .github/, git, labels)
     |-- [5] Loop Selection           (sequential, continuous, nanoclaw, infinite, ralphinho)
     |
     v
@@ -104,7 +104,6 @@ An agent harness configuration defining:
 - `.claude/CLAUDE.md` — project-specific agent instructions
 - `.claude/commands/` — slash commands for loop operations
 - `.claude/settings.json` — default permissions
-- `.github/workflows/ci.yml` — multi-language CI pipeline
 - `.github/ISSUE_TEMPLATE/` — bug report and feature request templates
 - `.github/PULL_REQUEST_TEMPLATE.md` — PR template with loop context
 - GitHub labels for agentic workflow tracking

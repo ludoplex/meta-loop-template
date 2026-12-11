@@ -41,12 +41,7 @@ setup_workspace() {
 
     # ── Copy GitHub templates ──
     echo "  Installing GitHub templates..."
-    mkdir -p "$target_dir/.github/workflows"
     mkdir -p "$target_dir/.github/ISSUE_TEMPLATE"
-
-    for gh_file in "$template_dir/.github/workflows/"*.yml; do
-        [[ -f "$gh_file" ]] && cp "$gh_file" "$target_dir/.github/workflows/"
-    done
 
     for tpl_file in "$template_dir/.github/ISSUE_TEMPLATE/"*.md; do
         [[ -f "$tpl_file" ]] && cp "$tpl_file" "$target_dir/.github/ISSUE_TEMPLATE/"
